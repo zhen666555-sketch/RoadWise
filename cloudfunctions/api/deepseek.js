@@ -3,7 +3,7 @@ const https = require('https')
 
 // DeepSeek API 配置参数
 const DEEPSEEK_CONFIG = {
-  apiKey: 'sk-7bc6e3134076453d8b1593c84576cae5',
+  apiKey: 'you-keys',
   baseUrl: 'https://api.deepseek.com/v1',
   model: 'deepseek-chat',
   timeout: 20000, // 20秒超时，适配云函数3秒限制时需要快速响应
