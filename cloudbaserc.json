@@ -1,0 +1,17 @@
+{
+  "envId": "wx1ad31ff8ed13f4e3",
+  "functionRoot": "./cloudfunctions",
+  "functions": [
+    {
+      "name": "api",
+      "config": {
+        "timeout": 60,
+        "runtime": "Nodejs16.16",
+        "installDependency": true,
+        "memorySize": 256
+      },
+      "params": {},
+      "handler": "index.main"
+    }
+  ]
+}

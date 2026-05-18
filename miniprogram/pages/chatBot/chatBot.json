@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "agent-ui": "/components/agent-ui/index"
+  },
+  "enablePullDownRefresh": true,
+  "navigationBarBackgroundColor": "#000000",
+  "navigationBarTextStyle": "white"
+}

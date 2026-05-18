@@ -1,0 +1,21 @@
+{
+  "name": "traffic-law-api",
+  "version": "1.0.0",
+  "description": "知行法鉴 - 交通法律咨询AI云函数",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "^3.0.1"
+  },
+  "keywords": [
+    "traffic-law",
+    "ai",
+    "legal-consultation",
+    "wechat-miniprogram",
+    "cloud-function"
+  ],
+  "author": "知行法鉴团队",
+  "license": "MIT",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}

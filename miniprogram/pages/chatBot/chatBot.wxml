@@ -1,0 +1,136 @@
+<!--pages/chatBot/chatBot.wxml-->
+<view class="container">
+  <!-- 头部标题栏 -->
+  <view class="header">
+    <view class="header-content">
+      <text class="header-title">知行法鉴</text>
+      <text class="header-subtitle">专业交通法律咨询</text>
+    </view>
+    <view class="header-indicators">
+      <view class="mode-indicator" wx:if="{{isOfflineMode}}">
+        <text class="mode-text">离线模式</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主要内容区域 -->
+  <view class="main-content">
+    <!-- 聊天消息区域 -->
+    <scroll-view scroll-y class="chat-display" scroll-into-view="{{scrollIntoView}}" enhanced="{{true}}" show-scrollbar="{{false}}">
+      <block wx:for="{{messages}}" wx:key="index">
+        <view class="message-item {{item.role === 'user' ? 'user-message' : 'ai-message'}}" id="msg-{{index}}">
+          <view class="message-avatar">
+            <!-- 用户头像保持文字形式 -->
+            <text wx:if="{{item.role === 'user'}}" class="avatar-text">我</text>
+            <!-- AI头像更换为xiaozhi图片 -->
+            <image wx:elif="{{item.role === 'ai'}}" class="avatar-image" src="/imgs/xiaozhi.png" mode="aspectFill"></image>
+          </view>
+          <view class="message-content">
+            <!-- 用户消息直接显示 -->
+            <text wx:if="{{item.role === 'user'}}" class="message-text" user-select="true">{{item.content}}</text>
+            
+            <!-- AI消息逐字显示 -->
+            <text wx:elif="{{item.role === 'ai'}}" class="message-text" user-select="true">{{item.displayContent || ''}}</text>
+            
+            <image wx:if="{{item.image}}" src="{{item.image}}" mode="widthFix" class="message-image"></image>
+            <text class="message-time">{{item.timestamp}}</text>
+            
+            <!-- AI消息后显示法律分析结果 -->
+            <view wx:if="{{item.role === 'ai' && item.analysis}}" class="analysis-result-card">
+              <view class="result-card-header">
+                <text class="result-card-title">📋 法律分析详情</text>
+              </view>
+              
+              <view class="result-item" wx:if="{{item.analysis.caseAnalysis}}">
+                <text class="item-label">🔍 案件分析</text>
+                <text class="item-value" user-select="true">{{item.analysis.caseAnalysis}}</text>
+              </view>
+              
+              <view class="result-item" wx:if="{{item.analysis.responsibility}}">
+                <text class="item-label">⚖️ 责任划分</text>
+                <text class="item-value" user-select="true">{{item.analysis.responsibility}}</text>
+              </view>
+              
+              <view class="result-item" wx:if="{{item.analysis.penalty}}">
+                <text class="item-label">📜 参考判罚</text>
+                <text class="item-value" user-select="true">{{item.analysis.penalty}}</text>
+              </view>
+              
+              <view class="result-item" wx:if="{{item.analysis.law}}">
+                <text class="item-label">📚 法律条例</text>
+                <text class="item-value" user-select="true">{{item.analysis.law}}</text>
+              </view>
+              
+              <view class="result-item" wx:if="{{item.analysis.suggestion}}">
+                <text class="item-label">💡 专业建议</text>
+                <text class="item-value" user-select="true">{{item.analysis.suggestion}}</text>
+              </view>
+              
+              <view class="result-disclaimer" wx:if="{{item.analysis.disclaimer}}">
+                <text class="disclaimer-label">⚠️ 免责声明</text>
+                <text class="disclaimer-value" user-select="true">{{item.analysis.disclaimer}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </block>
+      
+      <!-- 加载状态 -->
+      <view wx:if="{{isLoading}}" class="loading-message">
+        <view class="message-avatar">
+          <image class="avatar-image" src="/imgs/xiaozhi.png" mode="aspectFill"></image>
+        </view>
+        <view class="message-content">
+          <view class="loading-dots">
+            <view class="dot"></view>
+            <view class="dot"></view>
+            <view class="dot"></view>
+          </view>
+        </view>
+      </view>
+      
+      <!-- 回到顶部按钮 -->
+      <view class="scroll-to-top" wx:if="{{messages.length > 3}}" bindtap="scrollToTop">
+        <text class="scroll-icon">↑</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 固定在底部的输入区域 -->
+  <view class="input-area-fixed">
+    <view class="input-wrapper">
+      <view class="input-row">
+        <view class="input-container">
+          <textarea 
+            class="input-box" 
+            placeholder="请输入事故详情..." 
+            auto-height 
+            bindinput="onInput" 
+            value="{{inputValue}}"
+            disabled="{{isLoading}}"
+            maxlength="500"
+          ></textarea>
+          <!-- 上传按钮放在输入框内 -->
+          <view wx:if="{{!isLoading}}" class="upload-btn-inner" bindtap="onUploadImage">
+            <image class="btn-image" src="/imgs/pic.png" mode="aspectFit"></image>
+          </view>
+          <view wx:else class="upload-btn-inner disabled">
+            <image class="btn-image" src="/imgs/pic.png" mode="aspectFit"></image>
+          </view>
+        </view>
+        <!-- 发送按钮放在输入框右侧 -->
+        <view class="send-button-wrapper">
+          <view wx:if="{{showSubmitBtn}}" class="send-btn" bindtap="onSubmit">
+            <text class="btn-text">发送</text>
+          </view>
+          <view wx:else class="send-btn disabled">
+            <text class="btn-text">发送</text>
+          </view>
+        </view>
+      </view>
+      <view class="input-hint" wx:if="{{inputValue.length > 0}}">
+        <text class="hint-text">{{500 - inputValue.length}} 字符剩余</text>
+      </view>
+    </view>
+  </view>
+</view>

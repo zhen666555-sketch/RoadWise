@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "openapi": []
+  },
+  "triggers": [],
+  "timeout": 60,
+  "envVariables": {},
+  "runtime": "Nodejs16.16",
+  "memorySize": 256,
+  "installDependency": true
+}

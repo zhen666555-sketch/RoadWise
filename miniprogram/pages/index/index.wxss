@@ -1,0 +1,627 @@
+/* pages/index/index.wxss */
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%);
+  color: #f5f5f5;
+  padding: 30rpx;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 装饰性背景元素 */
+.decorative-elements {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.decorative-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(33, 150, 243, 0.15) 0%, transparent 70%);
+  filter: blur(30rpx);
+}
+
+.circle-1 {
+  width: 400rpx;
+  height: 400rpx;
+  top: 5%;
+  left: -5%;
+}
+
+.circle-2 {
+  width: 300rpx;
+  height: 300rpx;
+  top: 60%;
+  right: -5%;
+}
+
+.circle-3 {
+  width: 200rpx;
+  height: 200rpx;
+  bottom: 10%;
+  left: 15%;
+}
+
+/* 顶部标题区域 */
+.header-section {
+  text-align: center;
+  padding: 80rpx 20rpx 40rpx;
+  margin-bottom: 40rpx;
+  position: relative;
+  z-index: 1;
+}
+
+.app-title-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30rpx; /* 增加字符间距 */
+  margin-bottom: 25rpx;
+}
+
+.app-title-char {
+  font-size: 120rpx; /* 增加主标题文字大小 */
+  font-weight: bold;
+  color: #64b5f6;
+  text-shadow: 
+    0 0 15rpx rgba(100, 181, 246, 0.6),
+    0 0 30rpx rgba(100, 181, 246, 0.4),
+    0 0 45rpx rgba(100, 181, 246, 0.2);
+  font-family: '楷体', 'KaiTi', serif;
+  position: relative;
+  animation: float 4s ease-in-out infinite alternate;
+}
+
+.app-title-char:nth-child(2) { animation-delay: 0.3s; }
+.app-title-char:nth-child(3) { animation-delay: 0.6s; }
+.app-title-char:nth-child(4) { animation-delay: 0.9s; }
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8rpx); }
+}
+
+/* 应景文字修饰 */
+.subtitle-container {
+  margin: 20rpx 0 30rpx; /* 增加上下间距 */
+}
+
+.subtitle-text {
+  font-size: 36rpx; /* 增加副标题文字大小 */
+  color: #90caf9;
+  font-family: '楷体', 'KaiTi', serif;
+  letter-spacing: 4rpx; /* 增加字符间距 */
+  text-shadow: 0 0 8rpx rgba(144, 202, 249, 0.4);
+}
+
+.title-underline {
+  width: 220rpx; /* 增加下划线宽度 */
+  height: 8rpx; /* 增加下划线高度 */
+  background: linear-gradient(90deg, transparent, #64b5f6, transparent);
+  margin: 0 auto;
+  border-radius: 4rpx;
+  box-shadow: 0 0 15rpx rgba(100, 181, 246, 0.6);
+}
+
+/* 法律元素装饰 */
+.legal-decoration {
+  margin-top: 30rpx; /* 增加上边距 */
+}
+
+.legal-symbol {
+  font-size: 42rpx; /* 增加法律符号大小 */
+  color: #64b5f6;
+  text-shadow: 0 0 12rpx rgba(100, 181, 246, 0.5);
+  animation: pulse 3s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  50% { transform: scale(1.1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0.8; }
+}
+
+/* XiaoZhi图片容器 */
+.xiaozhi-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 40rpx 0 60rpx; /* 增加上下边距 */
+  z-index: 1;
+}
+
+.xiaozhi-image {
+  width: 300rpx; /* 放大图片尺寸 */
+  height: 300rpx; /* 放大图片尺寸 */
+  border-radius: 50%;
+  box-shadow: 0 15rpx 40rpx rgba(33, 150, 243, 0.5); /* 增强阴影效果 */
+  animation: imageFloat 3s ease-in-out infinite alternate;
+  border: 4rpx solid rgba(100, 181, 246, 0.3); /* 添加边框 */
+}
+
+@keyframes imageFloat {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-15rpx); } /* 增加浮动幅度 */
+}
+
+/* AI入口按钮 */
+.ai-entry-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1;
+  position: relative;
+  z-index: 1;
+  margin-top: 60rpx; /* 调整按钮上边距 */
+}
+
+.ai-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #1976d2 0%, #0d47a1 100%);
+  border-radius: 24rpx;
+  padding: 30rpx 35rpx; /* 增加padding */
+  box-shadow: 
+    0 15rpx 30rpx rgba(25, 118, 210, 0.4),
+    0 0 20rpx rgba(33, 150, 243, 0.3) inset;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 2rpx solid rgba(100, 181, 246, 0.6);
+  position: relative;
+  overflow: hidden;
+  min-width: 380rpx; /* 增加最小宽度 */
+  max-width: 90%;
+}
+
+.ai-button::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: linear-gradient(
+    45deg,
+    transparent,
+    rgba(255, 255, 255, 0.15),
+    transparent
+  );
+  transform: rotate(45deg);
+  transition: all 0.6s ease;
+}
+
+.ai-button:hover::before {
+  transform: rotate(45deg) translate(25%, 25%);
+}
+
+.ai-button:hover {
+  transform: translateY(-5rpx);
+  box-shadow: 
+    0 20rpx 40rpx rgba(25, 118, 210, 0.5),
+    0 0 25rpx rgba(33, 150, 243, 0.4) inset;
+}
+
+.ai-button:active {
+  transform: scale(0.97) translateY(-2rpx);
+  box-shadow: 
+    0 8rpx 20rpx rgba(25, 118, 210, 0.6),
+    0 0 15rpx rgba(33, 150, 243, 0.5) inset;
+}
+
+.button-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.button-icon-container {
+  width: 75rpx; /* 增加图标容器大小 */
+  height: 75rpx;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 30rpx; /* 增加右边距 */
+  border: 1rpx solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4rpx 10rpx rgba(0, 0, 0, 0.2);
+}
+
+.button-icon-text {
+  font-size: 36rpx; /* 增加图标文字大小 */
+}
+
+.button-text {
+  font-size: 38rpx; /* 增加按钮文字大小 */
+  font-weight: bold;
+  color: #ffffff;
+  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.3);
+  letter-spacing: 1rpx;
+}
+
+.button-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 65rpx; /* 增加箭头容器大小 */
+  height: 65rpx;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 50%;
+  margin-left: 20rpx; /* 增加左边距 */
+  border: 1rpx solid rgba(100, 181, 246, 0.4);
+}
+
+.arrow-text {
+  font-size: 30rpx; /* 增加箭头文字大小 */
+  color: #64b5f6;
+  text-shadow: 0 0 8rpx rgba(100, 181, 246, 0.6);
+}
+
+/* 底部装饰 */
+.bottom-decoration {
+  position: absolute;
+  bottom: 50rpx;
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  z-index: 0;
+}
+
+.decorative-line {
+  width: 120rpx;
+  height: 5rpx;
+  background: linear-gradient(90deg, transparent, #64b5f6, transparent);
+  border-radius: 2.5rpx;
+  box-shadow: 0 0 12rpx rgba(100, 181, 246, 0.6);
+}
+
+/* 响应式设计优化 */
+@media screen and (max-width: 768px) {
+  .container {
+    padding: 20rpx;
+  }
+  
+  .header-section {
+    padding: 60rpx 15rpx 30rpx;
+    margin-bottom: 30rpx;
+  }
+  
+  .app-title-container {
+    gap: 25rpx;
+  }
+  
+  .app-title-char {
+    font-size: 100rpx;
+  }
+  
+  .subtitle-text {
+    font-size: 30rpx;
+  }
+  
+  .title-underline {
+    width: 180rpx;
+    height: 6rpx;
+  }
+  
+  .legal-symbol {
+    font-size: 36rpx;
+  }
+  
+  .xiaozhi-image {
+    width: 250rpx; /* 调整移动端图片尺寸 */
+    height: 250rpx;
+  }
+  
+  .ai-entry-section {
+    margin-top: 50rpx;
+  }
+  
+  .ai-button {
+    padding: 25rpx 30rpx;
+    min-width: 320rpx;
+  }
+  
+  .button-icon-container {
+    width: 65rpx;
+    height: 65rpx;
+    margin-right: 25rpx;
+  }
+  
+  .button-icon-text {
+    font-size: 32rpx;
+  }
+  
+  .button-text {
+    font-size: 34rpx;
+  }
+  
+  .button-arrow {
+    width: 55rpx;
+    height: 55rpx;
+    margin-left: 15rpx;
+  }
+  
+  .arrow-text {
+    font-size: 26rpx;
+  }
+  
+  .circle-1 {
+    width: 300rpx;
+    height: 300rpx;
+  }
+  
+  .circle-2 {
+    width: 200rpx;
+    height: 200rpx;
+  }
+  
+  .circle-3 {
+    width: 150rpx;
+    height: 150rpx;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .container {
+    padding: 15rpx;
+  }
+  
+  .header-section {
+    padding: 50rpx 10rpx 25rpx;
+    margin-bottom: 25rpx;
+  }
+  
+  .app-title-container {
+    gap: 20rpx;
+  }
+  
+  .app-title-char {
+    font-size: 85rpx;
+  }
+  
+  .subtitle-text {
+    font-size: 26rpx;
+  }
+  
+  .title-underline {
+    width: 150rpx;
+    height: 5rpx;
+  }
+  
+  .legal-symbol {
+    font-size: 32rpx;
+  }
+  
+  .xiaozhi-image {
+    width: 200rpx; /* 调整小屏设备图片尺寸 */
+    height: 200rpx;
+  }
+  
+  .ai-entry-section {
+    margin-top: 40rpx;
+  }
+  
+  .ai-button {
+    padding: 22rpx 25rpx;
+    min-width: 280rpx;
+  }
+  
+  .button-icon-container {
+    width: 55rpx;
+    height: 55rpx;
+    margin-right: 20rpx;
+  }
+  
+  .button-icon-text {
+    font-size: 28rpx;
+  }
+  
+  .button-text {
+    font-size: 30rpx;
+  }
+  
+  .button-arrow {
+    width: 45rpx;
+    height: 45rpx;
+    margin-left: 12rpx;
+  }
+  
+  .arrow-text {
+    font-size: 22rpx;
+  }
+  
+  .bottom-decoration {
+    bottom: 35rpx;
+  }
+  
+  .decorative-line {
+    width: 100rpx;
+    height: 3rpx;
+  }
+}
+
+@media screen and (max-width: 320px) {
+  .header-section {
+    padding: 40rpx 8rpx 20rpx;
+    margin-bottom: 20rpx;
+  }
+  
+  .app-title-container {
+    gap: 15rpx;
+  }
+  
+  .app-title-char {
+    font-size: 70rpx;
+  }
+  
+  .subtitle-text {
+    font-size: 22rpx;
+  }
+  
+  .title-underline {
+    width: 120rpx;
+    height: 4rpx;
+  }
+  
+  .legal-symbol {
+    font-size: 28rpx;
+  }
+  
+  .xiaozhi-image {
+    width: 160rpx; /* 调整超小屏设备图片尺寸 */
+    height: 160rpx;
+  }
+  
+  .ai-entry-section {
+    margin-top: 30rpx;
+  }
+  
+  .ai-button {
+    padding: 20rpx 22rpx;
+    min-width: 250rpx;
+  }
+  
+  .button-icon-container {
+    width: 50rpx;
+    height: 50rpx;
+    margin-right: 15rpx;
+  }
+  
+  .button-icon-text {
+    font-size: 24rpx;
+  }
+  
+  .button-text {
+    font-size: 26rpx;
+  }
+  
+  .button-arrow {
+    width: 40rpx;
+    height: 40rpx;
+    margin-left: 10rpx;
+  }
+  
+  .arrow-text {
+    font-size: 18rpx;
+  }
+  
+  .circle-1 {
+    width: 200rpx;
+    height: 200rpx;
+  }
+  
+  .circle-2 {
+    width: 150rpx;
+    height: 150rpx;
+  }
+  
+  .circle-3 {
+    width: 100rpx;
+    height: 100rpx;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .container {
+    padding: 50rpx;
+    max-width: 1200rpx;
+    margin: 0 auto;
+  }
+  
+  .header-section {
+    padding: 100rpx 40rpx 60rpx;
+    margin-bottom: 60rpx;
+  }
+  
+  .app-title-container {
+    gap: 35rpx;
+  }
+  
+  .app-title-char {
+    font-size: 140rpx;
+  }
+  
+  .subtitle-text {
+    font-size: 40rpx;
+  }
+  
+  .title-underline {
+    width: 260rpx;
+    height: 10rpx;
+  }
+  
+  .legal-symbol {
+    font-size: 48rpx;
+  }
+  
+  .xiaozhi-image {
+    width: 350rpx; /* 大屏幕设备图片尺寸 */
+    height: 350rpx;
+  }
+  
+  .ai-entry-section {
+    margin-top: 80rpx;
+  }
+  
+  .ai-button {
+    padding: 35rpx 40rpx;
+    min-width: 420rpx;
+  }
+  
+  .button-icon-container {
+    width: 85rpx;
+    height: 85rpx;
+    margin-right: 35rpx;
+  }
+  
+  .button-icon-text {
+    font-size: 40rpx;
+  }
+  
+  .button-text {
+    font-size: 42rpx;
+  }
+  
+  .button-arrow {
+    width: 75rpx;
+    height: 75rpx;
+    margin-left: 25rpx;
+  }
+  
+  .arrow-text {
+    font-size: 34rpx;
+  }
+  
+  .bottom-decoration {
+    bottom: 70rpx;
+  }
+  
+  .decorative-line {
+    width: 140rpx;
+    height: 6rpx;
+  }
+  
+  .circle-1 {
+    width: 500rpx;
+    height: 500rpx;
+  }
+  
+  .circle-2 {
+    width: 400rpx;
+    height: 400rpx;
+  }
+  
+  .circle-3 {
+    width: 250rpx;
+    height: 250rpx;
+  }
+}

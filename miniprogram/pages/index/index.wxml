@@ -1,0 +1,56 @@
+<!--pages/index/index.wxml-->
+<view class="container">
+  <!-- 装饰性背景元素 -->
+  <view class="decorative-elements">
+    <view class="decorative-circle circle-1"></view>
+    <view class="decorative-circle circle-2"></view>
+    <view class="decorative-circle circle-3"></view>
+  </view>
+  
+  <!-- 顶部标题区域 -->
+  <view class="header-section">
+    <view class="app-title-container">
+      <text class="app-title-char">知</text>
+      <text class="app-title-char">行</text>
+      <text class="app-title-char">法</text>
+      <text class="app-title-char">鉴</text>
+    </view>
+    
+    <!-- 应景文字修饰 -->
+    <view class="subtitle-container">
+      <text class="subtitle-text">明法笃行 · 知行合一</text>
+    </view>
+    
+    <view class="title-underline"></view>
+    
+    <!-- 法律元素装饰 -->
+    <view class="legal-decoration">
+      <text class="legal-symbol">⚖️</text>
+    </view>
+  </view>
+
+  <!-- XiaoZhi图片展示 -->
+  <view class="xiaozhi-container">
+    <image class="xiaozhi-image" src="/imgs/xiaozhi.png" mode="aspectFit"></image>
+  </view>
+
+  <!-- AI入口按钮 -->
+  <view class="ai-entry-section">
+    <view class="ai-button" bindtap="goChatBot">
+      <view class="button-content">
+        <view class="button-icon-container">
+          <text class="button-icon-text">🤖</text>
+        </view>
+        <text class="button-text">AI法律咨询</text>
+      </view>
+      <view class="button-arrow">
+        <text class="arrow-text">➤</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 底部装饰 -->
+  <view class="bottom-decoration">
+    <view class="decorative-line"></view>
+  </view>
+</view>

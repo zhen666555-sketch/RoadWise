@@ -1,0 +1,1292 @@
+/* pages/chatBot/chatBot.wxss */
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  width: 100%; /* 确保宽度自适应 */
+  max-width: 100%; /* 防止溢出 */
+  background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%);
+  position: relative;
+  box-sizing: border-box; /* 包含padding和border在内的宽度计算 */
+}
+
+/* 头部样式 */
+.header {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx 30rpx;
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+  color: #64b5f6;
+  position: relative;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.5);
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding和border在内的宽度计算 */
+}
+
+.header-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* 占据可用空间 */
+}
+
+.header-title {
+  font-size: 42rpx;
+  font-weight: bold;
+  margin-bottom: 6rpx;
+  letter-spacing: 2rpx;
+  color: #64b5f6;
+  white-space: nowrap; /* 防止换行 */
+  overflow: hidden; /* 隐藏溢出内容 */
+  text-overflow: ellipsis; /* 文本溢出显示省略号 */
+}
+
+.header-subtitle {
+  font-size: 24rpx;
+  opacity: 0.9;
+  font-weight: 300;
+  color: #90caf9;
+  white-space: nowrap; /* 防止换行 */
+  overflow: hidden; /* 隐藏溢出内容 */
+  text-overflow: ellipsis; /* 文本溢出显示省略号 */
+}
+
+/* 返回按钮容器 */
+.back-button-container {
+  padding: 20rpx 30rpx 10rpx;
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+}
+
+/* 主要内容区域 */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 200rpx; /* 为固定输入区域留出空间 */
+  margin-bottom: 0;
+  background: #1a1a1a;
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding和border在内的宽度计算 */
+}
+
+/* 聊天区域样式 */
+.chat-display {
+  flex: 1;
+  padding: 30rpx 20rpx;
+  box-sizing: border-box;
+  background-color: #1a1a1a;
+  overflow-y: auto;
+  min-height: 0;
+  background-image: linear-gradient(180deg, rgba(96, 96, 96, 0.05) 0%, rgba(96, 96, 96, 0.02) 100%);
+  width: 100%; /* 确保宽度自适应 */
+}
+
+.message-item {
+  display: flex;
+  margin-bottom: 30rpx; /* 减小消息间距 */
+  align-items: flex-start;
+  animation: fadeInUp 0.3s ease-out;
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding和border在内的宽度计算 */
+}
+
+.user-message {
+  justify-content: flex-end;
+}
+
+.ai-message {
+  justify-content: flex-start;
+}
+
+.message-avatar {
+  width: 100rpx; /* 用户头像保持正方形 */
+  height: 100rpx; /* 用户头像保持正方形 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 20rpx; /* 与对话框对齐 */
+  flex-shrink: 0;
+  box-sizing: border-box; /* 包含border在内的宽度计算 */
+  overflow: hidden; /* 确保图片不会溢出 */
+  border-radius: 0; /* 移除圆角 */
+  animation: float 3s ease-in-out infinite; /* 添加浮动效果 */
+  position: relative;
+}
+
+/* 浮动动画效果 */
+@keyframes float {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10rpx);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+.user-message .message-avatar {
+  order: 2;
+  animation: float 3s ease-in-out infinite; /* 添加浮动效果 */
+  margin: 0 20rpx; /* 与对话框对齐 */
+  border-radius: 50%; /* 用户头像使用圆形边框 */
+  border: 4rpx solid #ffffff; /* 用户头像添加白色边框 */
+}
+
+.ai-message .message-avatar {
+  animation: float 3s ease-in-out infinite; /* 添加浮动效果 */
+  margin: 0 20rpx; /* 与对话框对齐 */
+  border: none; /* AI头像删除边框 */
+  width: 100rpx; /* AI头像宽度 */
+  height: 140rpx; /* AI头像高度，形成长方形 */
+}
+
+.avatar-text {
+  color: white;
+  font-size: 28rpx; /* 调整文字大小 */
+  font-weight: bold;
+}
+
+/* AI头像图片样式 */
+.avatar-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* 确保完整显示图片 */
+  border-radius: 0; /* 移除圆角 */
+  position: relative;
+  display: block;
+}
+
+.message-content {
+  max-width: 55%; /* 调整消息内容最大宽度，为更大的头像留出空间 */
+  display: flex;
+  flex-direction: column;
+  flex: 1; /* 占据可用空间 */
+  min-width: 0; /* 防止flex项溢出 */
+}
+
+.user-message .message-content {
+  align-items: flex-end;
+  margin-right: 20rpx; /* 增加用户消息右边距，向右移动 */
+}
+
+.ai-message .message-content {
+  align-items: flex-start;
+  margin-left: 20rpx; /* 增加AI消息左边距，向右移动 */
+}
+
+.message-text {
+  background: linear-gradient(135deg, #424242 0%, #333333 100%);
+  color: #f5f5f5;
+  border-radius: 20rpx 20rpx 5rpx 20rpx; /* 调整圆角 */
+  padding: 20rpx 25rpx; /* 减小内边距 */
+  font-size: 28rpx; /* 调整字体大小 */
+  line-height: 1.4; /* 调整行高 */
+  word-wrap: break-word;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.4); /* 调整阴影 */
+  position: relative;
+  transition: transform 0.2s ease;
+  max-width: 100%; /* 确保最大宽度 */
+  box-sizing: border-box; /* 包含padding在内的宽度计算 */
+}
+
+.message-text:active {
+  transform: scale(0.99);
+}
+
+.ai-message .message-text {
+  background: linear-gradient(135deg, #2d2d2d 0%, #1f1f1f 100%);
+  color: #e0e0e0;
+  border-radius: 20rpx 20rpx 20rpx 5rpx; /* 调整圆角 */
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+  border: 1rpx solid rgba(96, 96, 96, 0.3);
+  max-width: 100%; /* 确保最大宽度 */
+}
+
+.message-image {
+  max-width: 100%;
+  border-radius: 12rpx; /* 调整圆角 */
+  margin-top: 12rpx; /* 减小图片上边距 */
+  box-shadow: 0 3rpx 10rpx rgba(0, 0, 0, 0.15); /* 调整阴影 */
+}
+
+.message-time {
+  font-size: 20rpx; /* 调整时间字体大小 */
+  color: #999;
+  margin-top: 8rpx; /* 减小时间上边距 */
+  opacity: 0.7;
+}
+
+/* AI消息下的法律分析结果卡片 */
+.analysis-result-card {
+  margin-top: 20rpx; /* 减小卡片上边距 */
+  background: linear-gradient(135deg, #2d2d2d 0%, #1f1f1f 100%);
+  border-radius: 16rpx; /* 调整圆角 */
+  padding: 25rpx; /* 减小内边距 */
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+  border: 1rpx solid rgba(96, 96, 96, 0.3);
+  max-width: 100%;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding和border在内的宽度计算 */
+}
+
+.result-card-header {
+  margin-bottom: 20rpx; /* 减小头部下边距 */
+  padding-bottom: 12rpx; /* 减小头部内边距 */
+  border-bottom: 2rpx solid rgba(96, 96, 96, 0.3);
+  display: flex;
+  align-items: center;
+  width: 100%; /* 确保宽度自适应 */
+}
+
+.result-card-title {
+  font-size: 28rpx; /* 调整标题字体大小 */
+  font-weight: bold;
+  color: #e0e0e0;
+  display: block;
+  background: linear-gradient(135deg, #e0e0e0 0%, #bdbdbd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding-left: 8rpx; /* 调整左内边距 */
+  border-left: 5rpx solid #e0e0e0; /* 调整左边框 */
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding在内的宽度计算 */
+}
+
+.result-item {
+  margin-bottom: 16rpx; /* 减小项目间距 */
+  padding: 16rpx; /* 减小内边距 */
+  background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
+  border-radius: 12rpx; /* 调整圆角 */
+  border-left: 4rpx solid #616161; /* 调整左边框 */
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+  transition: all 0.3s ease;
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding和border在内的宽度计算 */
+}
+
+.item-label {
+  font-size: 26rpx; /* 调整标签字体大小 */
+  font-weight: bold;
+  color: #bdbdbd;
+  display: block;
+  margin-bottom: 10rpx; /* 调整标签下边距 */
+  display: flex;
+  align-items: center;
+  width: 100%; /* 确保宽度自适应 */
+}
+
+.item-value {
+  font-size: 26rpx; /* 调整值字体大小 */
+  color: #f5f5f5;
+  line-height: 1.6; /* 调整行高 */
+  display: block;
+  word-wrap: break-word;
+  padding-left: 18rpx; /* 调整左内边距 */
+  width: 100%; /* 确保宽度自适应 */
+  box-sizing: border-box; /* 包含padding在内的宽度计算 */
+}
+
+.result-disclaimer {
+  margin-top: 20rpx; /* 减小免责声明上边距 */
+  padding: 16rpx; /* 减小内边距 */
+  background: linear-gradient(135deg, #3d3d3d 0%, #2d2d2d 100%);
+  border-radius: 12rpx; /* 调整圆角 */
+  border: 1rpx solid #616161;
+  box-shadow: 0 3rpx 10rpx rgba(96, 96, 96, 0.3); /* 调整阴影 */
+}
+
+.disclaimer-label {
+  font-size: 24rpx; /* 调整标签字体大小 */
+  font-weight: bold;
+  color: #bdbdbd;
+  display: block;
+  margin-bottom: 10rpx; /* 调整标签下边距 */
+  display: flex;
+  align-items: center;
+}
+
+.disclaimer-label::before {
+  content: '⚠';
+  display: inline-block;
+  margin-right: 8rpx; /* 调整右边距 */
+  font-size: 26rpx; /* 调整字体大小 */
+  color: #bdbdbd;
+}
+
+.disclaimer-value {
+  font-size: 24rpx; /* 调整值字体大小 */
+  color: #f5f5f5;
+  line-height: 1.5; /* 调整行高 */
+  display: block;
+  font-weight: 500;
+}
+
+/* 加载动画 */
+.loading-message {
+  display: flex;
+  margin-bottom: 25rpx; /* 减小加载消息下边距 */
+  align-items: flex-start;
+}
+
+.loading-dots {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 22rpx; /* 减小内边距 */
+  background: linear-gradient(135deg, #1e1e1e 0%, #121212 100%);
+  border-radius: 18rpx 18rpx 18rpx 5rpx; /* 调整圆角 */
+  box-shadow: 0 3rpx 10rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+}
+
+.dot {
+  width: 10rpx; /* 调整点大小 */
+  height: 10rpx; /* 调整点大小 */
+  background: #2196f3;
+  border-radius: 50%;
+  margin: 0 5rpx; /* 调整点间距 */
+  animation: loading 1.4s infinite ease-in-out both;
+}
+
+.dot:nth-child(1) { animation-delay: -0.32s; }
+.dot:nth-child(2) { animation-delay: -0.16s; }
+
+@keyframes loading {
+  0%, 80%, 100% {
+    transform: scale(0);
+  }
+  40% {
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(25rpx); /* 调整动画起始位置 */
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 回到顶部按钮 */
+.scrollTo-top {
+  position: fixed;
+  right: 30rpx;
+  bottom: 250rpx;
+  width: 70rpx; /* 调整按钮大小 */
+  height: 70rpx; /* 调整按钮大小 */
+  background: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.5);
+  z-index: 999;
+  transition: all 0.3s ease;
+  border: 2rpx solid #2196f3;
+}
+
+.scrollTo-top:active {
+  transform: scale(0.9);
+  box-shadow: 0 2rpx 8rpx rgba(33, 150, 243, 0.6);
+}
+
+.scroll-icon {
+  color: #64b5f6;
+  font-size: 28rpx; /* 调整图标大小 */
+  font-weight: bold;
+}
+
+/* 查看分析结果按钮 */
+.scroll-to-analysis {
+  position: fixed;
+  right: 30rpx;
+  bottom: 350rpx;
+  min-width: 110rpx; /* 调整按钮最小宽度 */
+  height: 55rpx; /* 调整按钮高度 */
+  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  border-radius: 28rpx; /* 调整圆角 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(40, 167, 69, 0.4);
+  z-index: 999;
+  transition: all 0.3s ease;
+  padding: 0 18rpx; /* 调整内边距 */
+}
+
+.scroll-to-analysis:active {
+  transform: scale(0.9);
+  box-shadow: 0 2rpx 8rpx rgba(40, 167, 69, 0.6);
+}
+
+.analysis-icon {
+  color: white;
+  font-size: 22rpx; /* 调整图标大小 */
+  margin-right: 6rpx; /* 调整右边距 */
+}
+
+.analysis-text {
+  color: white;
+  font-size: 22rpx; /* 调整文字大小 */
+  font-weight: bold;
+}
+
+/* 整合到聊天中的分析结果区域 */
+.analysis-result-integrated {
+  margin: 25rpx 20rpx; /* 调整外边距 */
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 18rpx; /* 调整圆角 */
+  padding: 25rpx; /* 调整内边距 */
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  border: 2rpx solid #e9ecef;
+  position: relative;
+  overflow: hidden;
+}
+
+.analysis-result-integrated::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5rpx; /* 调整顶部边框高度 */
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+}
+
+.result-header {
+  text-align: center;
+  margin-bottom: 25rpx; /* 调整下边距 */
+  padding-top: 8rpx; /* 调整上内边距 */
+}
+
+.result-title {
+  font-size: 32rpx; /* 调整标题大小 */
+  font-weight: bold;
+  color: #1e3c72;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.result-section {
+  margin-bottom: 20rpx; /* 调整下边距 */
+  padding: 18rpx; /* 调整内边距 */
+  background: white;
+  border-radius: 12rpx; /* 调整圆角 */
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.08);
+  border-left: 5rpx solid #1e3c72; /* 调整左边框 */
+  transition: all 0.3s ease;
+}
+
+.result-section:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 3rpx 10rpx rgba(0, 0, 0, 0.15);
+}
+
+.section-title {
+  font-size: 28rpx; /* 调整标题大小 */
+  font-weight: bold;
+  color: #1e3c72;
+  margin-bottom: 12rpx; /* 调整下边距 */
+  display: block;
+  line-height: 1.3; /* 调整行高 */
+}
+
+.section-content {
+  font-size: 26rpx; /* 调整内容大小 */
+  color: #2c3e50;
+  line-height: 1.5; /* 调整行高 */
+  display: block;
+  word-wrap: break-word;
+}
+
+.disclaimer {
+  background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+  border: 1rpx solid #ffeaa7;
+  border-radius: 12rpx; /* 调整圆角 */
+  padding: 18rpx; /* 调整内边距 */
+  margin-top: 18rpx; /* 调整上边距 */
+  box-shadow: 0 2rpx 6rpx rgba(255, 193, 7, 0.2);
+}
+
+.disclaimer-text {
+  font-size: 22rpx; /* 调整文字大小 */
+  color: #856404;
+  line-height: 1.4; /* 调整行高 */
+  display: block;
+  font-weight: 500;
+}
+
+/* 整合到聊天中的分析结果区域 */
+.analysis-result-integrated {
+  margin: 25rpx 20rpx; /* 调整外边距 */
+  background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+  border-radius: 18rpx; /* 调整圆角 */
+  padding: 25rpx; /* 调整内边距 */
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  border: 2rpx solid #e9ecef;
+  position: relative;
+  overflow: hidden;
+}
+
+.analysis-result-integrated::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5rpx; /* 调整顶部边框高度 */
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+}
+
+.result-header {
+  text-align: center;
+  margin-bottom: 25rpx; /* 调整下边距 */
+  padding-top: 8rpx; /* 调整上内边距 */
+}
+
+.result-title {
+  font-size: 32rpx; /* 调整标题大小 */
+  font-weight: bold;
+  color: #1e3c72;
+  background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.result-section {
+  margin-bottom: 20rpx; /* 调整下边距 */
+  padding: 18rpx; /* 调整内边距 */
+  background: white;
+  border-radius: 12rpx; /* 调整圆角 */
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.08);
+  border-left: 5rpx solid #1e3c72; /* 调整左边框 */
+  transition: all 0.3s ease;
+}
+
+.result-section:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 3rpx 10rpx rgba(0, 0, 0, 0.15);
+}
+
+.section-title {
+  font-size: 28rpx; /* 调整标题大小 */
+  font-weight: bold;
+  color: #1e3c72;
+  margin-bottom: 12rpx; /* 调整下边距 */
+  display: block;
+  line-height: 1.3; /* 调整行高 */
+}
+
+.section-content {
+  font-size: 26rpx; /* 调整内容大小 */
+  color: #2c3e50;
+  line-height: 1.5; /* 调整行高 */
+  display: block;
+  word-wrap: break-word;
+}
+
+.disclaimer {
+  background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+  border: 1rpx solid #ffeaa7;
+  border-radius: 12rpx; /* 调整圆角 */
+  padding: 18rpx; /* 调整内边距 */
+  margin-top: 18rpx; /* 调整上边距 */
+  box-shadow: 0 2rpx 6rpx rgba(255, 193, 7, 0.2);
+}
+
+.disclaimer-text {
+  font-size: 22rpx; /* 调整文字大小 */
+  color: #856404;
+  line-height: 1.4; /* 调整行高 */
+  display: block;
+  font-weight: 500;
+}
+
+/* 固定底部输入区域样式 - 美化版 */
+.input-area-fixed {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: linear-gradient(to top, #2d2d2d 0%, #1f1f1f 100%);
+  border-top: 1rpx solid rgba(96, 96, 96, 0.3);
+  padding: 8rpx 0; /* 减小内边距 */
+  box-shadow: 0 -4rpx 20rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+  z-index: 1000;
+  backdrop-filter: blur(10rpx);
+  -webkit-backdrop-filter: blur(10rpx);
+  width: 100%;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.input-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 5rpx; /* 减小间距 */
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 8rpx; /* 调整内边距 */
+}
+
+.input-row {
+  display: flex;
+  flex-direction: row;
+  gap: 8rpx; /* 减小间距 */
+  align-items: center;
+  padding: 0 6rpx; /* 调整内边距 */
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input-container {
+  flex: 1;
+  background: #2d2d2d;
+  border-radius: 22rpx; /* 调整圆角 */
+  border: 1rpx solid rgba(96, 96, 96, 0.3);
+  padding: 3rpx 65rpx 3rpx 3rpx; /* 调整内边距 */
+  box-shadow: 0 3rpx 10rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  min-height: 60rpx; /* 调整最小高度 */
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input-box {
+  flex: 1;
+  min-height: 60rpx; /* 调整最小高度 */
+  max-height: 140rpx; /* 调整最大高度 */
+  padding: 10rpx 65rpx 10rpx 14rpx; /* 调整内边距 */
+  font-size: 26rpx; /* 调整字体大小 */
+  color: #e0e0e0;
+  background: transparent;
+  transition: all 0.3s ease;
+  border: none;
+  outline: none;
+  resize: none;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 输入框内的上传按钮 - 圆形 */
+.upload-btn-inner {
+  width: 50rpx; /* 调整按钮大小 */
+  height: 50rpx; /* 调整按钮大小 */
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000000;
+  border: 2rpx solid #000000;
+  box-shadow: 0 2rpx 6rpx rgba(0, 0, 0, 0.3); /* 调整阴影 */
+  position: absolute;
+  right: 8rpx; /* 调整右边距 */
+  top: 50%;
+  transform: translateY(-50%);
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.upload-btn-inner .btn-image {
+  width: 32rpx; /* 调整图片大小 */
+  height: 32rpx; /* 调整图片大小 */
+  display: block;
+  margin: 0 auto;
+}
+
+.upload-btn-inner:active {
+  transform: translateY(-50%) scale(0.95);
+  background: #333333;
+  box-shadow: 0 1rpx 4rpx rgba(0, 0, 0, 0.4);
+}
+
+.upload-btn-inner.disabled {
+  opacity: 0.5;
+  transform: translateY(-50%);
+  pointer-events: none;
+  background: #000000;
+  border: 2rpx solid #000000;
+}
+
+/* 发送按钮容器 */
+.send-button-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  margin: 0 18rpx 0 8rpx; /* 调整外边距 */
+  width: auto;
+  min-width: 110rpx; /* 调整最小宽度 */
+}
+
+/* 发送按钮 - 长方形 */
+.send-btn {
+  width: 100rpx; /* 调整按钮宽度 */
+  height: 50rpx; /* 调整按钮高度 */
+  border-radius: 14rpx; /* 调整圆角 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #00bcd4 0%, #00838f 100%);
+  box-shadow: 0 2rpx 6rpx rgba(0, 188, 212, 0.4); /* 调整阴影 */
+  transition: all 0.2s;
+  color: #fff;
+  font-weight: bold;
+  border: 1rpx solid #26c6da;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.send-btn .btn-text {
+  font-size: 24rpx; /* 调整文字大小 */
+  color: #ffffff;
+  font-weight: 500;
+  text-align: center;
+}
+
+.send-btn:active {
+  filter: brightness(0.89);
+  transform: scale(0.95);
+  box-shadow: 0 1rpx 4rpx rgba(0, 188, 212, 0.6);
+}
+
+.send-btn.disabled {
+  opacity: 0.5;
+  box-shadow: none;
+  transform: none;
+  pointer-events: none;
+}
+
+.button-wrapper {
+  display: none;
+}
+
+/* 缩小头部按钮尺寸 */
+.clear-btn, .test-btn {
+  font-size: 18rpx; /* 调整字体大小 */
+  padding: 5rpx 10rpx; /* 调整内边距 */
+  min-width: 50rpx; /* 调整最小宽度 */
+  height: 38rpx; /* 调整高度 */
+  border-radius: 12rpx; /* 调整圆角 */
+  transition: all 0.2s;
+}
+
+.clear-btn:active, .test-btn:active {
+  opacity: 0.82;
+  background: rgba(120,145,255,0.16);
+}
+
+.btn-icon {
+  font-size: 22rpx; /* 调整图标大小 */
+  color: #6c757d;
+  margin-bottom: 2rpx;
+}
+
+.btn-text {
+  font-size: 18rpx; /* 调整文字大小 */
+  color: #ffffff;
+  font-weight: 800;
+  text-align: center;
+}
+
+.submit-btn {
+  width: 100%;
+  height: 75rpx; /* 调整按钮高度 */
+  background: linear-gradient(135deg, #f8f8f8 0%, #274c8b 100%);
+  color: white;
+  border: none;
+  border-radius: 22rpx; /* 调整圆角 */
+  font-size: 30rpx; /* 调整字体大小 */
+  font-weight: bold;
+  box-shadow: 0 5rpx 18rpx rgba(30, 60, 114, 0.4); /* 调整阴影 */
+  transition: all 0.3s ease;
+}
+
+.submit-btn:disabled {
+  opacity: 0.5;
+  box-shadow: none;
+}
+
+.submit-btn:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 3rpx 12rpx rgba(66, 122, 227, 0.4);
+}
+
+/* 输入提示 */
+.input-hint {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 8rpx; /* 调整内边距 */
+}
+
+.hint-text {
+  font-size: 20rpx; /* 调整文字大小 */
+  color: #90caf9;
+  opacity: 0.8;
+}
+
+/* 响应式设计优化 */
+/* 平板设备优化 */
+@media screen and (max-width: 768px) {
+  .container {
+    height: 100vh;
+  }
+  
+  .header {
+    padding: 15rpx 20rpx;
+  }
+  
+  .header-title {
+    font-size: 36rpx;
+  }
+  
+  .header-subtitle {
+    font-size: 20rpx;
+  }
+  
+  .chat-display {
+    padding: 20rpx 15rpx;
+  }
+  
+  .message-item {
+    margin-bottom: 25rpx; /* 调整消息间距 */
+  }
+  
+  .message-text {
+    padding: 16rpx 20rpx; /* 调整内边距 */
+    font-size: 26rpx; /* 调整字体大小 */
+    border-radius: 18rpx; /* 调整圆角 */
+  }
+  
+  .message-avatar {
+    width: 90rpx; /* 用户头像保持正方形 */
+    height: 90rpx; /* 用户头像保持正方形 */
+    margin: 0 20rpx; /* 与对话框对齐 */
+  }
+  
+  .user-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border-radius: 50%; /* 用户头像使用圆形边框 */
+    border: 3rpx solid #ffffff; /* 用户头像添加白色边框 */
+  }
+  
+  .ai-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border: none; /* AI头像删除边框 */
+    width: 90rpx; /* AI头像宽度 */
+    height: 130rpx; /* AI头像高度，形成长方形 */
+  }
+  
+  .analysis-result-card {
+    padding: 20rpx; /* 调整内边距 */
+    border-radius: 14rpx; /* 调整圆角 */
+  }
+  
+  .result-card-title {
+    font-size: 26rpx; /* 调整标题大小 */
+  }
+  
+  .result-item {
+    padding: 14rpx; /* 调整内边距 */
+    margin-bottom: 14rpx; /* 调整间距 */
+  }
+  
+  .item-label, .item-value {
+    font-size: 24rpx; /* 调整字体大小 */
+  }
+  
+  .input-area-fixed {
+    padding: 12rpx; /* 调整内边距 */
+  }
+  
+  .input-container {
+    padding: 6rpx; /* 调整内边距 */
+  }
+  
+  .input-box {
+    padding: 10rpx 14rpx; /* 调整内边距 */
+    font-size: 26rpx; /* 调整字体大小 */
+  }
+  
+  .scroll-to-top {
+    width: 60rpx; /* 调整按钮大小 */
+    height: 60rpx; /* 调整按钮大小 */
+    right: 20rpx;
+    bottom: 200rpx;
+  }
+  
+  .scroll-icon {
+    font-size: 26rpx; /* 调整图标大小 */
+  }
+  
+  .user-message .message-content {
+    margin-right: 15rpx; /* 调整用户消息右边距 */
+  }
+  
+  .ai-message .message-content {
+    margin-left: 15rpx; /* 调整AI消息左边距 */
+  }
+}
+
+/* 手机设备优化 */
+@media screen and (max-width: 480px) {
+  .header {
+    padding: 12rpx 15rpx;
+  }
+  
+  .header-title {
+    font-size: 32rpx;
+  }
+  
+  .header-subtitle {
+    font-size: 18rpx;
+  }
+  
+  .message-content {
+    max-width: 65%; /* 调整最大宽度 */
+  }
+  
+  .message-text {
+    padding: 13rpx 16rpx; /* 调整内边距 */
+    font-size: 24rpx; /* 调整字体大小 */
+  }
+  
+  .analysis-result-card {
+    padding: 13rpx; /* 调整内边距 */
+  }
+  
+  .result-card-title {
+    font-size: 24rpx; /* 调整标题大小 */
+  }
+  
+  .result-item {
+    padding: 10rpx; /* 调整内边距 */
+    margin-bottom: 10rpx; /* 调整间距 */
+  }
+  
+  .item-label, .item-value {
+    font-size: 22rpx; /* 调整字体大小 */
+  }
+  
+  .input-box {
+    font-size: 24rpx; /* 调整字体大小 */
+  }
+  
+  .hint-text {
+    font-size: 18rpx; /* 调整字体大小 */
+  }
+  
+  /* 调整输入区域布局以适应小屏幕 */
+  .input-row {
+    gap: 5rpx; /* 调整间距 */
+  }
+  
+  .input-container {
+    padding: 3rpx 55rpx 3rpx 3rpx; /* 调整内边距 */
+  }
+  
+  .upload-btn-inner {
+    width: 45rpx; /* 调整按钮大小 */
+    height: 45rpx; /* 调整按钮大小 */
+    right: 6rpx; /* 调整右边距 */
+  }
+  
+  .upload-btn-inner .btn-image {
+    width: 28rpx; /* 调整图片大小 */
+    height: 28rpx; /* 调整图片大小 */
+  }
+  
+  .send-btn {
+    width: 90rpx; /* 调整按钮宽度 */
+    height: 45rpx; /* 调整按钮高度 */
+  }
+  
+  .send-btn .btn-text {
+    font-size: 22rpx; /* 调整文字大小 */
+  }
+  
+  .message-avatar {
+    width: 80rpx; /* 用户头像保持正方形 */
+    height: 80rpx; /* 用户头像保持正方形 */
+    margin: 0 20rpx; /* 与对话框对齐 */
+  }
+  
+  .user-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border-radius: 50%; /* 用户头像使用圆形边框 */
+    border: 3rpx solid #ffffff; /* 用户头像添加白色边框 */
+  }
+  
+  .ai-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border: none; /* AI头像删除边框 */
+    width: 80rpx; /* AI头像宽度 */
+    height: 120rpx; /* AI头像高度，形成长方形 */
+  }
+  
+  .user-message .message-content {
+    margin-right: 10rpx; /* 调整用户消息右边距 */
+  }
+  
+  .ai-message .message-content {
+    margin-left: 10rpx; /* 调整AI消息左边距 */
+  }
+}
+
+/* 超小屏幕设备优化 (320px及以下) */
+@media screen and (max-width: 320px) {
+  .header {
+    padding: 8rpx 10rpx; /* 调整内边距 */
+  }
+  
+  .header-title {
+    font-size: 26rpx; /* 调整标题大小 */
+  }
+  
+  .header-subtitle {
+    font-size: 16rpx; /* 调整副标题大小 */
+  }
+  
+  .message-content {
+    max-width: 60%; /* 调整最大宽度 */
+  }
+  
+  .message-text {
+    padding: 10rpx 13rpx; /* 调整内边距 */
+    font-size: 22rpx; /* 调整字体大小 */
+  }
+  
+  .message-avatar {
+    width: 70rpx; /* 用户头像保持正方形 */
+    height: 70rpx; /* 用户头像保持正方形 */
+    margin: 0 20rpx; /* 与对话框对齐 */
+  }
+  
+  .user-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border-radius: 50%; /* 用户头像使用圆形边框 */
+    border: 2rpx solid #ffffff; /* 用户头像添加白色边框 */
+  }
+  
+  .ai-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border: none; /* AI头像删除边框 */
+    width: 70rpx; /* AI头像宽度 */
+    height: 110rpx; /* AI头像高度，形成长方形 */
+  }
+  
+  .analysis-result-card {
+    padding: 10rpx; /* 调整内边距 */
+  }
+  
+  .result-card-title {
+    font-size: 22rpx; /* 调整标题大小 */
+  }
+  
+  .result-item {
+    padding: 8rpx; /* 调整内边距 */
+    margin-bottom: 8rpx; /* 调整间距 */
+  }
+  
+  .item-label, .item-value {
+    font-size: 20rpx; /* 调整字体大小 */
+  }
+  
+  .input-box {
+    font-size: 22rpx; /* 调整字体大小 */
+  }
+  
+  /* 进一步调整输入区域以适应极小屏幕 */
+  .input-container {
+    padding: 2rpx 45rpx 2rpx 2rpx; /* 调整内边距 */
+  }
+  
+  .upload-btn-inner {
+    width: 40rpx; /* 调整按钮大小 */
+    height: 40rpx; /* 调整按钮大小 */
+    right: 5rpx; /* 调整右边距 */
+  }
+  
+  .upload-btn-inner .btn-image {
+    width: 24rpx; /* 调整图片大小 */
+    height: 24rpx; /* 调整图片大小 */
+  }
+  
+  .send-btn {
+    width: 80rpx; /* 调整按钮宽度 */
+    height: 40rpx; /* 调整按钮高度 */
+  }
+  
+  .send-btn .btn-text {
+    font-size: 20rpx; /* 调整文字大小 */
+  }
+  
+  .user-message .message-content {
+    margin-right: 5rpx; /* 调整用户消息右边距 */
+  }
+  
+  .ai-message .message-content {
+    margin-left: 5rpx; /* 调整AI消息左边距 */
+  }
+}
+
+/* 大屏幕设备优化 */
+@media screen and (min-width: 1024px) {
+  .container {
+    max-width: 1200rpx;
+    margin: 0 auto;
+    box-shadow: 0 0 20rpx rgba(0, 0, 0, 0.3);
+  }
+  
+  .header {
+    padding: 25rpx 40rpx;
+  }
+  
+  .header-title {
+    font-size: 48rpx;
+  }
+  
+  .header-subtitle {
+    font-size: 28rpx;
+  }
+  
+  .chat-display {
+    padding: 40rpx 30rpx;
+  }
+  
+  .message-text {
+    padding: 30rpx 36rpx;
+    font-size: 32rpx;
+  }
+  
+  .message-avatar {
+    width: 120rpx; /* 用户头像保持正方形 */
+    height: 120rpx; /* 用户头像保持正方形 */
+    margin: 0 20rpx; /* 与对话框对齐 */
+  }
+  
+  .user-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border-radius: 50%; /* 用户头像使用圆形边框 */
+    border: 4rpx solid #ffffff; /* 用户头像添加白色边框 */
+  }
+  
+  .ai-message .message-avatar {
+    margin: 0 20rpx; /* 与对话框对齐 */
+    border: none; /* AI头像删除边框 */
+    width: 120rpx; /* AI头像宽度 */
+    height: 160rpx; /* AI头像高度，形成长方形 */
+  }
+  
+  .analysis-result-card {
+    padding: 40rpx;
+  }
+  
+  .result-card-title {
+    font-size: 36rpx;
+  }
+  
+  .result-item {
+    padding: 24rpx;
+    margin-bottom: 24rpx;
+  }
+  
+  .item-label, .item-value {
+    font-size: 30rpx;
+  }
+  
+  .input-area-fixed {
+    padding: 20rpx;
+  }
+  
+  .input-container {
+    padding: 6rpx 80rpx 6rpx 6rpx;
+  }
+  
+  .input-box {
+    padding: 16rpx 80rpx 16rpx 20rpx;
+    font-size: 30rpx;
+  }
+  
+  .upload-btn-inner {
+    width: 65rpx;
+    height: 65rpx;
+  }
+  
+  .upload-btn-inner .btn-image {
+    width: 40rpx;
+    height: 40rpx;
+  }
+  
+  .send-btn {
+    width: 130rpx;
+    height: 65rpx;
+  }
+  
+  .send-btn .btn-text {
+    font-size: 30rpx;
+  }
+  
+  .user-message .message-content {
+    margin-right: 30rpx; /* 增加用户消息右边距 */
+  }
+  
+  .ai-message .message-content {
+    margin-left: 30rpx; /* 增加AI消息左边距 */
+  }
+}
+
+/* 保留原有超小屏幕优化规则为空，避免重复 */
+/* 此部分已在上面的媒体查询中统一处理 */
+
+/* 美化上传图片按钮 - 更轻量化 */
+.upload-btn {
+  display: none;
+}
+
+.upload-btn .btn-text {
+  display: none;
+}
+
+.upload-btn .btn-image {
+  display: none;
+}
+
+.upload-btn:active {
+  display: none;
+}
+
+.upload-btn.disabled {
+  display: none;
+}
+
+.submit-arrow-btn {
+  display: none;
+}
+
+.submit-arrow-btn .btn-text {
+  display: none;
+}
+
+.submit-arrow-btn:active {
+  display: none;
+}
+
+.submit-arrow-btn.disabled {
+  display: none;
+}
