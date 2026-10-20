@@ -1,316 +1,187 @@
-# RoadWise · 知行法鉴
-
 <div align="center">
 
-**基于微信小程序原生架构的 AI 交通事故法律咨询平台**
+![RoadWise 知行法鉴：道路、对话与法律主题示意](docs/assets/readme-banner.svg)
 
-[![Platform](https://img.shields.io/badge/platform-WeChat%20MiniProgram-07C160?logo=wechat)](https://developers.weixin.qq.com/miniprogram/dev/framework/)
-[![Runtime](https://img.shields.io/badge/Skyline-Render%20Engine-6366f1)](https://developers.weixin.qq.com/miniprogram/dev/framework/runtime/skyline/intro.html)
-[![CloudBase](https://img.shields.io/badge/CloudBase-TCB-0abf53?logo=tencentcloud)](https://cloud.tencent.com/product/tcb)
-[![AI](https://img.shields.io/badge/AI-DeepSeek%20Chat-4f46e5)](https://platform.deepseek.com/)
+# RoadWise · 知行法鉴
+
+**让一段事故描述，变成更容易读懂的问题分析。**
+
+微信原生小程序 · 交通事故咨询原型 · DeepSeek 对话 · 结构化结果
+
+![WeChat](https://img.shields.io/badge/WeChat-Mini_Program-07c160?logo=wechat&logoColor=white)
+![Cloud](https://img.shields.io/badge/Backend-CloudBase-0f766e)
+![AI](https://img.shields.io/badge/Model-DeepSeek_Chat-6366f1)
+[![License](https://img.shields.io/badge/License-Apache_2.0-2563eb)](LICENSE)
+
+[产品体验](#experience) · [核心链路](#architecture) · [快速开始](#quickstart) · [源码导航](#source) · [能力边界](#status)
 
 </div>
 
----
+## 先把问题说清楚，再把结果组织好
 
-## 架构概览
+交通事故描述往往混杂时间、地点、车辆、现场经过与当事人的疑问。知行法鉴围绕这一输入场景，提供品牌首页与 AI 对话页：用户描述情况，云函数调用模型，再将返回内容按“案件分析、责任划分、参考判罚、法律条例、建议、免责”组织展示。
 
-```
-RoadWise
-├── miniprogram/                  # 微信小程序前端
-│   ├── pages/
-│   │   ├── index/                # 品牌落地页 · 动画叙事
-│   │   └── chatBot/              # AI 对话核心 · 法律分析引擎
-│   └── components/
-│       └── agent-ui/             # 通用 Agent UI 框架 (2155行)
-│           ├── wd-markdown/      # 自研 Markdown → WXML 渲染管线
-│           ├── chatFile/         # 文件上传生命周期管理
-│           ├── collapse/         # 可折叠面板 · 工具调用可视化
-│           ├── customCard/       # 结构化卡片渲染
-│           └── feedback/         # 多维度用户反馈系统
-└── cloudfunctions/
-    └── api/                      # Node.js 云函数 · DeepSeek API 网关
-        ├── index.js              # 路由分发 + 三级容错降级
-        └── deepseek.js           # HTTPS 直连 DeepSeek，零中间层
-```
+项目的价值在于探索 **原生小程序交互、云函数模型网关、结构化文本解析和异常降级** 如何组合成一个可理解的咨询界面。生成内容和内置示例用于软件演示与信息参考，不构成正式法律意见或事故认定；模型返回的法条与结论需另行核实。
 
----
+<a id="experience"></a>
+## 可以从哪些体验开始
 
-## 技术亮点
+- **品牌入口**：深色首页、逐字标题、装饰动效与“小知”形象，引导进入咨询页。
+- **描述与发送**：输入事故经过，查看发送状态、加载提示与消息滚动。
+- **结果阅读**：按栏目提取模型文本，并以逐字动画呈现完整回复。
+- **图片上传入口**：选择图片并上传到云存储；当前只向文本模型附加图片 URL，尚无已验证的图像理解链路。
+- **异常反馈**：云端区分余额、超时、网络等错误，并返回通用建议；客户端失败时提供标记为离线模式的模拟回复。
+- **重新开始**：清空对话，回到欢迎消息，便于重复演示不同输入。
 
-### 1. 双模式 AI 架构
+## 三个值得阅读的实现
 
-支持两种推理模式的无缝切换，通过**策略模式**抽象差异：
+### 01 · 小程序与模型调用分开
 
-| 模式 | 引擎 | 能力 |
-|------|------|------|
-| `bot` | CloudBase AI Agent SDK | 工具调用 · 联网搜索 · 多会话持久化 · 流式事件 |
-| `model` | CloudBase AI Model SDK | 轻量推理 · 快速响应 · 低资源占用 |
+核心业务页通过 `wx.cloud.callFunction` 调用 `api` 云函数。模型 HTTPS 请求在云函数中完成，前端负责输入、消息状态与展示，便于分别维护界面和模型参数。
 
-```javascript
-// agent-ui/index.js — 双模式路由
-if (chatMode === "bot") {
-  const ai = cloudInstance.extend.AI;
-  const res = await ai.bot.sendMessage({ botId, msg, files, searchEnable });
-  for await (let event of res.eventStream) { /* SSE 流式解析 */ }
-} else {
-  const model = cloudInstance.extend.AI.createModel(modelProvider);
-  const res = await model.streamText({ messages });
-}
-```
+### 02 · 固定栏目，组织模型文本
 
-### 2. 三级容错降级机制
+云函数通过提示词约定输出栏目，再提取为 `caseAnalysis`、`responsibility`、`penalty`、`law`、`suggestion`、`disclaimer` 等字段。这是一种文本约定与解析方式，模型格式变化时仍需处理缺失字段或原文回退。
 
-从云函数 → 离线降级 → 通用建议，构建了完整的**弹性响应链**：
+### 03 · 为模型失败保留可见出口
 
-```
-DeepSeek API 成功 ───→ 结构化解析 → 打字机渲染
-         ↓ 失败
-云函数 Fallback ───→ 通用法律建议模板
-         ↓ 超时/网络异常
-客户端离线模式 ───→ 本地模拟回复
+正常返回、云端通用建议和客户端离线模拟分别承担不同状态。阅读代码时应特别区分真实模型结果与降级内容；继续开发时可进一步增强来源标记，避免把模板回复误当实时推理。
+
+<a id="architecture"></a>
+## 核心链路
+
+```mermaid
+flowchart TB
+    A[品牌首页] --> B[chatBot：用户输入 / 图片上传]
+    B --> C[wx.cloud.callFunction：api]
+    C --> D[action：analyzeTrafficCase]
+    D --> E[提示词 + 最后一条用户消息]
+    E --> F[HTTPS / deepseek-chat / 非流式响应]
+    F --> G[原始文本 + 栏目解析]
+    G --> H[对话展示 / 逐字动画]
+    F -. 请求失败 .-> I[云函数通用建议]
+    C -. 调用失败 .-> J[客户端离线模拟]
+    I --> H
+    J --> H
 ```
 
-```javascript
-// chatBot.js — 三级降级
-success: (res) => {
-  if (res.result?.success) {
-    this.renderAiResponse(res.result.data);       // L1: 正常路径
-  } else if (res.result?.fallback) {
-    this.showFallbackResponse(res.result);         // L2: 云函数降级
-  }
-},
-fail: (err) => {
-  this.offlineMockReply();                         // L3: 客户端离线兜底
-}
-```
+**逐字动画是前端展示效果。** 当前核心云函数设置 `stream: false`，等待模型完整返回后再逐字显示；不能等同于模型 SSE 流式传输。
 
-### 3. 打字机逐字渲染引擎
+## 技术栈与组件范围
 
-纯 `setTimeout` 递归实现，非阻塞 UI 线程的流式文本输出：
+| 层级 | 当前实现 |
+| --- | --- |
+| 小程序 | 原生 JavaScript / WXML / WXSS / JSON，注册首页与聊天页两个路由 |
+| 平台能力 | 微信云开发初始化、云函数调用、云存储图片上传 |
+| 云函数 | Node.js、`wx-server-sdk`、原生 `https` 请求 |
+| 模型接入 | `deepseek-chat`，固定提示词与非流式文本返回 |
+| 文本处理 | 固定栏目提取、原文展示、前端定时逐字动画 |
+| 附带组件 | `agent-ui`、markdown-it、highlight.js、mp-html 等通用 UI/渲染文件 |
 
-```javascript
-// chatBot.js — 30ms/字符，不阻塞 scroll-view 滚动
-startTypingEffect(idx, fullContent) {
-  let cursor = 0;
-  const typeNextChar = () => {
-    if (cursor <= fullContent.length) {
-      this.setData({
-        [`messages[${idx}].displayContent`]: fullContent.substring(0, cursor)
-      });
-      cursor++;
-      setTimeout(typeNextChar, 30);
-    }
-  };
-  typeNextChar();
-}
-```
+仓库附带的通用 Agent UI 含其他模型/Agent 适配逻辑，**不等于交通咨询主链路已使用所有能力**。多会话持久化、工具调用和流式事件需分别核对实际页面接线。第三方组件按原项目来源及许可使用，不将其整体称为自研。
 
-### 4. 自研 Markdown → WXML 渲染管线
-
-放弃微信原生 `<rich-text>`，构建了完整的三阶段渲染管道：
-
-```
-Markdown 文本
-    │
-    ▼
-┌─────────────────┐
-│  markdown-it     │  解析 → Token 流
-│  + plugin.js     │  注入 CSS class + 复制按钮
-└────────┬────────┘
-         ▼
-┌─────────────────┐
-│  highlight.js    │  代码块语法高亮
-│  (js + css)      │
-└────────┬────────┘
-         ▼
-┌─────────────────┐
-│  mp-html v2.5.0  │  HTML → WXML 节点树
-│  (Jin Yufeng)    │  递归渲染，支持 _pre/_table/_blockquote
-└─────────────────┘
-```
-
-### 5. 环境自适应请求层
-
-根据微信基础库版本自动选择请求通道，封装在**单例模式**的云实例工厂中：
-
-```javascript
-// tools.js — 版本感知的请求路由
-export const commonRequest = async (options) => {
-  const sdkVersion = wx.getAppBaseInfo().SDKVersion;
-  if (compareVersions(sdkVersion, "3.8.1") < 0) {
-    // 低版本：wx.request + 手动 Token 注入
-    const { token } = await cloudInstance.extend.AI.bot.tokenManager.getToken();
-    return wx.request({ /* Bearer + tcloudbasegateway */ });
-  }
-  // 高版本：内部 ai.request，零配置
-  return cloudInstance.extend.AI.request(options);
-};
-```
-
-还支持**跨账号环境共享**（`resourceAppid` + `resourceEnv`），让小程序使用其他腾讯云账号的资源。
-
-### 6. CSS 动画系统与响应式设计
-
-- **4 套断点级联**：`320px / 480px / 768px / 1024px`，覆盖超小屏到大屏全设备
-- **6 个关键帧动画**：`float` · `pulse` · `imageFloat` · `loading` · `fadeInUp` · `buttonShimmer`
-- **暗黑主题**：深色渐变背景 + `backdrop-filter: blur(10rpx)` 磨砂玻璃效果
-- **按钮微交互**：`:active` 缩放 + 阴影扩散 + 光泽扫过（`::before` 伪元素）
-- **Skyline 渲染引擎**：启用新一代渲染后端，支持更流畅的动画性能
-
-### 7. AI 回复结构化解析
-
-DeepSeek 返回的纯文本通过**正则语义解析**自动拆分为可视化法律卡片：
-
-```
-AI 原始输出                     解析后 → 结构化卡片
-─────────────                   ────────────────
-**案件分析：**追尾事故...       ┌ 🔍 案件分析 ────────┐
-**责任划分：**后车主责...  →    │ ⚖️ 责任划分          │
-**参考判罚：**罚款200元...       │ 📜 参考判罚          │
-**建议：**保留证据...            │ 📚 法律条例          │
-                                 │ 💡 专业建议          │
-                                 │ ⚠️ 免责声明          │
-                                 └──────────────────────┘
-```
-
-### 8. 语音全链路
-
-从输入到输出，构建了完整的语音交互管道：
-
-```
-录音 → 云存储上传 → STT 转写 → 文本发送 → AI 回复 → TTS 合成 → 倍速播放
-                                                    ↓
-                                         5档倍速: 2x / 1.5x / 1.25x / 1x / 0.75x
-                                                    ↓
-                                         长按滑动取消发送（防误触）
-```
-
-### 9. 多会话管理系统
-
-`agent-ui` 组件内置完整的会话生命周期管理：
-- **分页加载**：`page` + `size` 游标分页，避免一次性拉取全量
-- **时间分组**：按"今天 / 本月 / 更早"三级分组展示
-- **抽屉式侧边栏**：`transform: translateX` 实现平滑滑入滑出
-- **会话切换**：无刷新切换上下文，保留各会话独立消息栈
-
-### 10. 工程化配置
-
-```json
-// project.config.json — 编译优化
-{
-  "es6": true,                  // ES6→ES5 转译
-  "enhance": true,              // 增强编译
-  "postcss": true,              // 自动 CSS 前缀
-  "minified": true,             // 代码压缩
-  "minifyWXSS": true,           // 样式压缩
-  "minifyWXML": true,           // 模板压缩
-  "lazyCodeLoading": "requiredComponents",  // 按需注入，降低首屏
-  "useMultiFrameRuntime": true, // 多线程运行时
-  "useIsolateContext": true     // 上下文隔离
-}
-```
-
-```json
-// app.json — 网络超时配置
-{
-  "networkTimeout": {
-    "request": 300000,          // 5 分钟 — 支持长耗时 AI 推理
-    "uploadFile": 60000
-  }
-}
-```
-
----
-
-## 设计模式应用
-
-| 模式 | 应用场景 | 文件 |
-|------|---------|------|
-| **单例模式** | 云实例工厂 `getCloudInstance()` | `tools.js:49` |
-| **策略模式** | `bot` / `model` 双模式路由 | `agent-ui/index.js` |
-| **观察者模式** | Markdown 内容变化 → 自动重渲染 | `wd-markdown/index.js:83` |
-| **降级模式** | 三级容错响应链 | `chatBot.js` + `api/index.js` |
-| **适配器模式** | SDK 版本差异抹平 (`wx.request` vs `ai.request`) | `tools.js:95` |
-
----
-
-## 组件树
-
-```
-<app>
-  <page:index>                         # 品牌页 · 纯展示
-    ├── decorative-elements            # 径向渐变装饰球
-    ├── header-section                 # 标题逐字浮动动画
-    └── ai-button                      # 光泽扫过 + :active 反馈
-
-  <page:chatBot>                       # AI 对话页 · 核心交互
-    ├── <scroll-view>                  # 虚拟滚动消息列表
-    │   ├── message-item × N           # fadeInUp 入场动画
-    │   ├── analysis-result-card       # 结构化法律卡片
-    │   └── loading-dots               # 三点脉冲加载态
-    ├── <agent-ui>                     # 通用 Agent 组件
-    │   ├── <wd-markdown>              # Markdown 渲染
-    │   ├── <chatFile>                 # 文件上传管理
-    │   ├── <collapse>                 # 工具调用折叠面板
-    │   ├── <customCard>               # 结构化数据卡片
-    │   └── <feedback>                 # 5星评分 + 14标签
-    └── input-area-fixed              # 固定底部输入区
-        ├── textarea (maxlength=500)
-        ├── upload-btn-inner           # 圆形上传按钮
-        └── send-btn                   # 渐变发送按钮
-```
-
----
-
+<a id="quickstart"></a>
 ## 快速开始
 
+### 1. 克隆并导入工程
+
 ```bash
-# 1. 克隆项目
-git clone <repo-url> && cd RoadWise
-
-# 2. 使用微信开发者工具打开项目根目录
-#    填写 AppID: wx1ad31ff8ed13f4e3
-
-# 3. 部署云函数
-#    在微信开发者工具中右键 cloudfunctions/api → 上传并部署
-
-# 4. 配置 DeepSeek API Key
-#    编辑 cloudfunctions/api/deepseek.js 中的 apiKey
-
-# 5. 编译运行
-#    点击工具栏「编译」或在终端执行：
-./deploy.bat
+git clone https://github.com/zhen666555-sketch/RoadWise.git
+cd RoadWise
 ```
 
----
+使用微信开发者工具导入**仓库根目录**，填写自己的 AppID。工程的 `miniprogramRoot` 为 `miniprogram/`，`cloudfunctionRoot` 为 `cloudfunctions/`，不是直接把云函数目录当作小程序打开。
 
-## 技术栈
+### 2. 绑定自己的云开发环境
 
-| 层级 | 技术 | 说明 |
-|------|------|------|
-| **框架** | 微信小程序原生 | 无第三方封装，直接操作平台 API |
-| **运行时** | Skyline Render Engine | 新一代渲染引擎，替代 WebView |
-| **后端** | 腾讯云 CloudBase | Serverless 云函数 + 云存储 + AI SDK |
-| **AI 模型** | DeepSeek Chat | 原生 HTTPS 直连，零 SDK 依赖 |
-| **Markdown** | markdown-it + highlight.js + mp-html | 自研三阶段渲染管线 |
-| **构建** | 微信开发者工具内置编译 | ES6→ES5 · PostCSS · 代码压缩 · 按需注入 |
-| **认证** | 微信静默登录 | wx.login + 云开发自动鉴权 |
+创建或选择可用云环境，在 [miniprogram/app.js](miniprogram/app.js) 及实际使用到的工程/云开发配置中核对环境 ID。仓库中的历史环境配置不能直接视为自己的可用服务。
 
----
+### 3. 配置模型调用
 
-## 性能优化策略
+查看 [cloudfunctions/api/deepseek.js](cloudfunctions/api/deepseek.js)。当前远端使用 `apiKey` 占位值；运行前需为云函数准备自己的模型凭证。
 
-- **按需注入** (`lazyCodeLoading: "requiredComponents"`)：页面级代码拆分，降低首屏包体积
-- **游标分页**：会话列表使用 `page` + `size` 分页，避免全量加载
-- **防抖输入**：textarea 500 字上限 + 实时剩余字符提示
-- **条件渲染** (`wx:if` vs `hidden`)：非频繁切换用 `wx:if` 减少节点数
-- **图片懒加载**：上传图片使用 `wx.cloud.uploadFile` 异步非阻塞
-- **WXSS/WXML 压缩**：构建时自动移除空白和注释
-- **上下文隔离**：`useIsolateContext: true` 避免全局变量污染
+**当前适配器没有读取环境变量的实现。** 如果使用云函数环境变量保存密钥，需要先将对应字段改为读取 `process.env.DEEPSEEK_API_KEY`，再在云端配置变量；仅设置变量不会自动生效。不要将真实密钥写入公开提交。模型调用可能产生费用，先检查自己的账户和调用预算。
 
----
+### 4. 安装云函数依赖并部署
 
-<p align="center">
-  <sub>Built with WeChat MiniProgram Native Framework · CloudBase · DeepSeek</sub>
-</p>
+```bash
+cd cloudfunctions/api
+npm install
+```
+
+在微信开发者工具中对 `api` 执行上传部署，并确认依赖安装、实际运行时与超时配置。仓库 [config.json](cloudfunctions/api/config.json) 记录历史运行时及 60 秒配置，实际可选运行时和生效限制以自己的云环境为准。
+
+本 README 优化没有替用户部署云函数或调用模型。
+
+### 5. 编译与逐步验证
+
+1. 编译后查看品牌首页，确认可进入聊天页。
+2. 先调用 `api` 的 `ping` action，期望返回 `{ success: true, data: 'pong' }`。
+3. 再以虚构事故描述调用 `analyzeTrafficCase`，检查原文、解析字段和状态提示。
+4. 对网络失败、云函数异常和模型不可用分别检查降级提示。
+5. 图片上传与模型文本请求分别检查，不能用上传成功证明模型理解了图片。
+
+可用于核对云函数契约的事件结构：
+
+```json
+{
+  "action": "analyzeTrafficCase",
+  "messages": [{ "role": "user", "content": "请根据我补充的事故经过说明还需要哪些信息。" }]
+}
+```
+
+<a id="source"></a>
+## 源码导航
+
+```text
+RoadWise/
+├── miniprogram/
+│   ├── app.js / app.json           # 云开发初始化、页面与窗口
+│   ├── pages/index/               # 品牌首页
+│   ├── pages/chatBot/             # 输入、消息、上传、调用、逐字展示
+│   ├── components/agent-ui/       # 通用 Agent 与 Markdown 组件
+│   └── imgs/                      # 品牌与助手素材
+├── cloudfunctions/api/
+│   ├── index.js                   # action 分发、提示词、解析、降级
+│   ├── deepseek.js                # HTTPS 模型适配器
+│   ├── config.json                # 云函数历史运行配置
+│   └── package.json               # 云函数依赖
+├── project.config.json            # 小程序与云函数目录配置
+└── cloudbaserc.json               # 云开发相关配置
+```
+
+推荐阅读：[聊天页](miniprogram/pages/chatBot/chatBot.js) → [云函数入口](cloudfunctions/api/index.js) → [模型适配器](cloudfunctions/api/deepseek.js)。部署脚本及旧修复指南可辅助排查，但执行前应先核对当前工具路径和环境，不直接套用历史机器配置。
+
+<a id="status"></a>
+## 当前能力边界
+
+- **上下文**：界面保留消息列表，但核心云函数只使用最后一条用户消息，尚不具备完整多轮上下文推理。
+- **图片**：当前传递 URL 文本，没有已验证的多模态模型输入。
+- **流式**：核心请求非流式；前端打字机效果不代表模型实时流式生成。
+- **可靠性**：输出依赖模型与栏目解析，尚无系统性法律任务评测或事实核验链。
+- **模型训练**：此仓库不包含已接入主链路的法律 LoRA 模型；其他本地实验不等同于本项目部署能力。
+- **上线状态**：源码和配置不能证明当前云服务在线或已通过微信发布审核。
+
+## 常见问题
+
+**看到回复就说明模型调用成功了吗？** 不一定。先检查 `success`、`errorType`、`fallback` 和客户端离线模式标记，区分真实模型结果与模板。
+
+**为什么模型忽略前面说过的话？** 当前服务端只取最后一条用户消息，需继续实现上下文裁剪和会话管理。
+
+**为什么配置了环境变量仍提示模型失败？** 现有适配器没有读取该变量，需先调整读取逻辑并重新部署，同时核对云环境、凭证和账户状态。
+
+**如何理解页面中的责任划分或法条？** 它们属于模型输出或内置示例，不能直接作为正式事故结论，需查验适用法律与事实。
+
+## 后续方向
+
+- [ ] 完善模型凭证环境变量读取与部署前检查。
+- [ ] 增加多轮上下文、请求取消与更明确的结果来源标记。
+- [ ] 接入可追溯法条检索、引用与版本信息。
+- [ ] 为栏目解析、错误分类和回退分支补充自动化验证。
+- [ ] 如需图像分析或真实流式输出，分别接入对应模型和协议后验收。
+
+## 交流与许可
+
+欢迎在 [Issues](https://github.com/zhen666555-sketch/RoadWise/issues) 中提供虚构输入、期望行为与脱敏日志。不要上传真实身份证明、事故当事人资料、云环境凭证或模型密钥。
+
+根目录采用 [Apache License 2.0](LICENSE)。子目录依赖可能有独立许可声明，复用时请一并核对并保留。
